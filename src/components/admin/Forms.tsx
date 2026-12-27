@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -5,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { SingleMedia } from "./MediaFields";
 import { Icon } from "../Icon";
 import { formatBytes } from "@/lib/format";
+import { FontSettings } from "./FontSettings";
 
 function Msg({ ok, text }: { ok: boolean; text: string }) {
   if (!text) return null;
@@ -86,6 +88,7 @@ export function PasswordForm() {
 }
 
 type S = Record<string, string>;
+
 export function SettingsForm() {
   const [s, setS] = useState<S | null>(null);
   const [msg, setMsg] = useState({ ok: false, text: "" });
@@ -93,11 +96,14 @@ export function SettingsForm() {
   const [busy, setBusy] = useState(false);
 
   const loadBackups = () => fetch("/api/admin/backup").then((r) => r.json()).then((j) => setBackups(j.items || [])).catch(() => {});
+
   useEffect(() => {
     fetch("/api/admin/settings").then((r) => r.json()).then((j) => setS(j.settings));
     loadBackups();
   }, []);
+
   if (!s) return <p className="text-muted">در حال بارگذاری...</p>;
+
   const set = (k: string, v: string) => setS((p) => ({ ...(p as S), [k]: v }));
 
   async function save(extra?: S) {
@@ -111,6 +117,7 @@ export function SettingsForm() {
     }
     setBusy(false);
   }
+
   async function backup() {
     setBusy(true);
     try {
@@ -122,12 +129,16 @@ export function SettingsForm() {
     }
     setBusy(false);
   }
+
   const text = (k: string, label: string, dir?: "ltr") => (
     <div><label className="mb-1 block text-sm font-bold">{label}</label><input className="input" dir={dir} value={s[k] || ""} onChange={(e) => set(k, e.target.value)} /></div>
   );
 
   return (
     <div className="space-y-6">
+
+      <FontSettings />
+
       <section className="rounded-3xl border border-border bg-surface p-5">
         <h2 className="mb-4 font-extrabold">هویت سایت</h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -139,7 +150,11 @@ export function SettingsForm() {
         </div>
         <div className="mt-5">
           <SingleMedia
-            value={s.logoMediaId || ""} thumb={s.logoMediaId ? `/media/${s.logoMediaId}/display` : null} scope="logo" accept=".png,.jpg,.jpeg,.webp,.avif" label="لوگوی سایت (اندازه به‌صورت خودکار تنظیم می‌شود)"
+            value={s.logoMediaId || ""}
+            thumb={s.logoMediaId ? `/media/${s.logoMediaId}/display` : null}
+            scope="logo"
+            accept=".png,.jpg,.jpeg,.webp,.avif"
+            label="لوگوی سایت (اندازه به‌صورت خودکار تنظیم می‌شود)"
             onChange={(id) => { set("logoMediaId", id); save({ logoMediaId: id }); }}
           />
           <p className="mt-1 text-xs text-muted">بدون لوگوی بارگذاری‌شده، لوگوی پیش‌فرض (گنبد و خط‌نوشته «شهداء بندر ماهشهر») نمایش داده می‌شود. نسبت تصویر لوگو حفظ می‌شود و در سربرگ، پابرگ و آخرین صفحه PDF استفاده می‌شود.</p>
