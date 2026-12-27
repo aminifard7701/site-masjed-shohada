@@ -108,9 +108,9 @@ export function FontSettings() {
         {message && (
           <p
             role="status"
-            className={text-sm ${
-              success ? "text-emerald-600" : "text-red-600"
-            }}
+         className={text-sm ${
+  success ? "text-emerald-600" : "text-red-600"
+}}
           >
             {message}
           </p>
